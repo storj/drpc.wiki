@@ -22,6 +22,77 @@ message Out {
 }
 ```
 
+# Generate Go API
+
+```go
+var File_service_proto protoreflect.FileDescriptor
+var Service_ServiceDesc grpc.ServiceDesc
+
+func RegisterServiceServer(s grpc.ServiceRegistrar, srv ServiceServer)
+
+type ServiceClient interface {
+	Method1(ctx context.Context, in *In, opts ...grpc.CallOption) (*Out, error)
+	Method2(ctx context.Context, opts ...grpc.CallOption) (Service_Method2Client, error)
+	Method3(ctx context.Context, in *In, opts ...grpc.CallOption) (Service_Method3Client, error)
+	Method4(ctx context.Context, opts ...grpc.CallOption) (Service_Method4Client, error)
+}
+
+func NewServiceClient(cc grpc.ClientConnInterface) ServiceClient
+
+type ServiceServer interface {
+	Method1(context.Context, *In) (*Out, error)
+	Method2(Service_Method2Server) error
+	Method3(*In, Service_Method3Server) error
+	Method4(Service_Method4Server) error
+}
+
+type Service_Method2Client interface {
+	Send(*In) error
+	CloseAndRecv() (*Out, error)
+	grpc.ClientStream
+}
+
+type Service_Method2Server interface {
+	SendAndClose(*Out) error
+	Recv() (*In, error)
+	grpc.ServerStream
+}
+
+type Service_Method3Client interface {
+	Recv() (*Out, error)
+	grpc.ClientStream
+}
+
+type Service_Method3Server interface {
+	Send(*Out) error
+	grpc.ServerStream
+}
+
+type Service_Method4Client interface {
+	Send(*In) error
+	Recv() (*Out, error)
+	grpc.ClientStream
+}
+
+type Service_Method4Server interface {
+	Send(*Out) error
+	Recv() (*In, error)
+	grpc.ServerStream
+}
+
+type UnimplementedServiceServer struct {}
+
+func (UnimplementedServiceServer) Method1(context.Context, *In) (*Out, error)
+
+func (UnimplementedServiceServer) Method2(Service_Method2Server) error
+
+func (UnimplementedServiceServer) Method3(*In, Service_Method3Server) error
+
+func (UnimplementedServiceServer) Method4(Service_Method4Server) error
+
+type UnsafeServiceServer interface {}
+```
+
 # Generated Go code
 
 ```go
