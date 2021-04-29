@@ -1,7 +1,7 @@
 TODO: Document the binary format used in https://github.com/storj/drpc/tree/main/drpcwire
 
 - [ ] Packet assembly
-- [x] Frame wire format
+- [ ] Frame wire format
 - [x] Kind list
 
 # Frames
@@ -29,6 +29,8 @@ where the Header byte has this bit layout
   |     |__ Kind
   |________ Control
 ```
+
+The Stream ID, Message ID and Length fields are variable width encoded integers using the same format as protobuf. See [the protobuf documentation](https://developers.google.com/protocol-buffers/docs/encoding#varints) for a discussion on how they are encoded.
 
 # Kinds
 
