@@ -22,7 +22,7 @@ message Out {
 }
 ```
 
-# Generate Go API
+# Generated Go API
 
 ```go
 var File_service_proto protoreflect.FileDescriptor
