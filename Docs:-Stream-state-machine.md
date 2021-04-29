@@ -1,12 +1,24 @@
-# State transitions 
+# State transitions
 
-|             | Cancel    | RecvClose     | SendClose     | SendError[E]  | RecvError[E] | SendCloseSend | RecvCloseSend |
-|-------------|-----------|---------------|---------------|---------------|--------------|---------------|---------------|
-| open        | canceled  | term[RClosed] | term[SClosed] | term[Errored] | term[E]      | send-closed   | recv-closed   |
-| send-closed | canceled  | term[RClosed] | term[SClosed] | term[Errored] | term[E]      | send-closed   | term[Mutual]  |
-| recv-closed | canceled  | term[RClosed] | term[SClosed] | term[Errored] | term[E]      | term[Mutual]  | recv-closed   |
-| term[X]     | term[X]   | term[X]       | term[X]       | term[X]       | term[X]      | term[X]       | term[X]       |
-| canceled    | canceled  | canceled      | canceled      | canceled      | canceled     | canceled      | canceled      |
+## Message receive
+
+|             | Cancel    | Close         | Error[E]     | CloseSend     |
+|-------------|-----------|---------------|--------------|---------------|
+| open        | canceled  | term[RClosed] | term[E]      | recv-closed   |
+| send-closed | canceled  | term[RClosed] | term[E]      | term[Mutual]  |
+| recv-closed | canceled  | term[RClosed] | term[E]      | recv-closed   |
+| term[X]     | term[X]   | term[X]       | term[X]      | term[X]       |
+| canceled    | canceled  | canceled      | canceled     | canceled      |
+
+## Message send
+
+|             | Close         | Error[E]      | CloseSend     |
+|-------------|---------------|---------------|---------------|
+| open        | term[SClosed] | term[Errored] | send-closed   |
+| send-closed | term[SClosed] | term[Errored] | send-closed   |
+| recv-closed | term[SClosed] | term[Errored] | term[Mutual]  |
+| term[X]     | term[X]       | term[X]       | term[X]       |
+| canceled    | canceled      | canceled      | canceled      |
 
 # Operation Results
 
