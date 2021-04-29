@@ -2,23 +2,27 @@
 
 ## Message receive
 
-|             | Cancel    | Close         | Error[E]     | CloseSend     |
-|-------------|-----------|---------------|--------------|---------------|
-| open        | canceled  | term[RClosed] | term[E]      | recv-closed   |
-| send-closed | canceled  | term[RClosed] | term[E]      | term[Mutual]  |
-| recv-closed | canceled  | term[RClosed] | term[E]      | recv-closed   |
-| term[X]     | term[X]   | term[X]       | term[X]      | term[X]       |
-| canceled    | canceled  | canceled      | canceled     | canceled      |
+|                 | Cancel    | Close         | Error[E]     | CloseSend     |
+|-----------------|-----------|---------------|--------------|---------------|
+| **open**        | canceled  | term[RClosed] | term[E]      | recv-closed   |
+| **send-closed** | canceled  | term[RClosed] | term[E]      | term[Mutual]  |
+| **recv-closed** | canceled  | term[RClosed] | term[E]      | recv-closed   |
+| **term[X]**     | term[X]   | term[X]       | term[X]      | term[X]       |
+| **canceled**    | canceled  | canceled      | canceled     | canceled      |
 
 ## Message send
 
-|             | Close         | Error[E]      | CloseSend     |
-|-------------|---------------|---------------|---------------|
-| open        | term[SClosed] | term[Errored] | send-closed   |
-| send-closed | term[SClosed] | term[Errored] | send-closed   |
-| recv-closed | term[SClosed] | term[Errored] | term[Mutual]  |
-| term[X]     | term[X]       | term[X]       | term[X]       |
-| canceled    | canceled      | canceled      | canceled      |
+|                 | Close         | Error[E]      | CloseSend     |
+|-----------------|---------------|---------------|---------------|
+| **open**        | term[SClosed] | term[Errored] | send-closed   |
+| **send-closed** | term[SClosed] | term[Errored] | send-closed   |
+| **recv-closed** | term[SClosed] | term[Errored] | term[Mutual]  |
+| **term[X]**     | term[X]       | term[X]       | term[X]       |
+| **canceled**    | canceled      | canceled      | canceled      |
+
+## Finished
+
+After a stream is in any **term[X]** or **canceled** state, after all `MsgSend` or `MsgRecv` operations have completed, the stream becomes **finished** in addition to the current state it is in. In this state, it is sure that the stream will no longer attempt to perform any network operations.
 
 # Operation Results
 
