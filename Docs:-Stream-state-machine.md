@@ -29,7 +29,7 @@ After a stream is in any **term[X]** or **canceled** state, after all `MsgSend` 
 Any operation can have one of four results:
 
 - **Ok**: The operation does not fail due to the stream state, but it may fail due to network failures or state transitions while it is ongoing.
-- **!Ok**: The operation is guaranteed to fail with some unspecified error.
+- **!Ok**: The operation is guaranteed to fail with some unspecified (not **EOF** or **Canceled**) error. Each **!Ok** entry may be a unique error.
 - **EOF**: The operation is guaranteed to fail with an EOF sentinel error.
 - **Canceled**: The operation is guaranteed to fail with some canceled sentinel error.
 
