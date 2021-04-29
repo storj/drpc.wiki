@@ -1,7 +1,7 @@
 TODO: Document the binary format used in https://github.com/storj/drpc/tree/main/drpcwire
 
 - [ ] Packet assembly
-- [ ] Frame wire format
+- [x] Frame wire format
 - [x] Kind list
 
 # Frames
