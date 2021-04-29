@@ -23,11 +23,10 @@ Frames have this layout
 where the Header byte has this bit layout
 
 ```
-0b00000000
-  ^^    ^^
-  ||____||_ Done
-  |     |__ Kind
-  |________ Control
+0b0_000000_0
+  │ │    │ └─ Done (1 bit)
+  │ └────┴─── Kind (6 bits)
+  └────────── Control (1 bit)
 ```
 
 The Stream ID, Message ID and Length fields are variable width encoded integers using the same format as protobuf. See [the protobuf documentation](https://developers.google.com/protocol-buffers/docs/encoding#varints) for a discussion on how they are encoded.
