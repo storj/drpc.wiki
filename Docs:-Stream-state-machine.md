@@ -33,15 +33,14 @@ Any operation can have one of four results:
 - **EOF**: The operation is guaranteed to fail with an EOF sentinel error.
 - **Canceled**: The operation is guaranteed to fail with some canceled sentinel error.
 
-|               | MsgSend    | MsgRecv  |
-|---------------|------------|----------|
-| open          | Ok         | Ok       |
-| send-closed   | !Ok        | Ok       |
-| recv-closed   | Ok         | EOF      |
-| term[Errored] | EOF        | !Ok      |
-| term[SClosed] | !Ok        | !Ok      |
-| term[RClosed] | !Ok        | EOF      |
-| term[Mutual]  | EOF        | EOF      |
-| term[X]       | EOF        | !Ok      |
-| canceled      | EOF        | Canceled |
-
+|                   | MsgSend    | MsgRecv  |
+|-------------------|------------|----------|
+| **open**          | Ok         | Ok       |
+| **send-closed**   | !Ok        | Ok       |
+| **recv-closed**   | Ok         | EOF      |
+| **term[Errored]** | EOF        | !Ok      |
+| **term[SClosed]** | !Ok        | !Ok      |
+| **term[RClosed]** | !Ok        | EOF      |
+| **term[Mutual]**  | EOF        | EOF      |
+| **term[X]**       | EOF        | !Ok      |
+| **canceled**      | EOF        | Canceled |
