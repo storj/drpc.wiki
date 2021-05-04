@@ -1,6 +1,16 @@
+To efficiently exchange messages over a TCP connection, DRPC uses frames to exchange bits of information.
+Frames are created from packets which contain a single message sent by drpc. 
+Packets may be split into multiple frames depending on the size of the message that is trying to be sent.
+
 # Frames
 
-Frames have this layout
+Frames in DRPC have the following layout.
+
+1. Header (1 byte)
+1. Stream ID (1 - 10 bytes, 64-bit varint)
+1. Message ID (1 - 10 bytes, 64-bit varint)
+1. Length (1-10 bytes, 64-bit varint)
+1. Data (Length bytes)
 
 ```
  0                   1                   2                   3
@@ -14,7 +24,11 @@ Frames have this layout
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
 
-where the Header byte has this bit layout
+The Header byte is composed of three pieces of information.
+
+1. A single bit indicating if this is a control frame. (`(h & 0b10000000) > 0`)
+1. Six bits identifying the kind of message the frame contains. (`(h & 0b01111110) >> 1`)
+1. A single bit indicating if this is the last frame of a packet. (`(h & 0b00000001) > 0`)
 
 ```
 0b0_000000_0
@@ -25,7 +39,9 @@ where the Header byte has this bit layout
 
 The Stream ID, Message ID and Length fields are variable width encoded integers using the same format as protobuf. See [the protobuf documentation](https://developers.google.com/protocol-buffers/docs/encoding#varints) for a discussion on how they are encoded.
 
-# Kinds
+## Kinds
+
+DRPC allocates enough space for 64 possible message types. There are 6 in use today.
 
 | Value | Name            | Meaning                                                                                    |
 |-------|-----------------|--------------------------------------------------------------------------------------------|
@@ -37,3 +53,18 @@ The Stream ID, Message ID and Length fields are variable width encoded integers 
 | 6     | CloseSend       | CloseSend is used to inform that no more messages will be sent. It has no body.            |
 | 7     | InvokeMetadata  | Invoke metadata includes metadata about the next Invoke packet with the same stream ID.    |
 
+# Assembling Packets
+
+Since a single packet in DRPC can be split into multiple frames, packets need to be reassembled given their individual chunks.
+To assemble a packet from its distinct frames:
+
+1. Check the control bit. If it’s set, then skip the frame (TBD)
+1. Check the incoming frame (a frame ID is the combination of Stream ID and Message ID)
+   * If the incoming frame ID is less than the last processed frame ID, then the system should error.
+     Frame IDs sent along a connection should be monotonically increasing.
+   * If the incoming frame ID is greater than the last processed frame ID, then a new Packet is started from the frame and the last processed frame ID is updated to the incoming frame ID.
+   * If the frame ID is the same, but the kind of frame differs from the current packet then the system should error.
+     Packet kinds should not change between their frames.
+   * If the frame ID and kind are the same, then the data is appended to the current packet.
+1. Check the done bit. If it’s set, then the packet is complete.
+   * If not, read the next frame and repeat the process until the done bit is set or an error occurs.
