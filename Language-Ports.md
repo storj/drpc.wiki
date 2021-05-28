@@ -1,4 +1,4 @@
 | Language | Location |
 |:---------|:---------|
-| Rust     | zeebo/drpc-rs |
-| Node     | mjpitz/drpc-node |
+| Rust     | https://github.com/zeebo/drpc-rs |
+| Node     | https://github.com/mjpitz/drpc-node |
